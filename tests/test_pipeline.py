@@ -53,3 +53,10 @@ def test_export_neutralises_formulas_but_keeps_phones():
     c = Company(name="=HYPERLINK(\"http://evil\")", website="https://x.com", phone="+61 2 5550 1842", services=[], contacts=[], audits=[])
     row = rows([c])[0]
     assert row[0] == "'=HYPERLINK(\"http://evil\")" and row[5] == "+61 2 5550 1842" and row[7] == ""
+
+
+def test_recover_requeues_jobs_left_running(db):
+    db.add(Job(kind="profile", payload={"company_id": 1}, status="running"))
+    db.commit()
+    worker.recover()
+    assert db.query(Job).filter_by(status="queued").count() == 1

@@ -56,7 +56,7 @@ and a one-line fix; the first two feed the opening line.
 ## Scan blocked / unreachable
 If the homepage returns 403/429/503 or a bot-challenge page for our identified bot, the audit status is
 `scan_blocked`. If no HTTP response arrives at all (DNS failure, connection refused, timeout) it is
-`unreachable`: the site is down, not blocking us. In both cases the score is null and no further pages
+`unreachable`: the site is down or broken (also 404 / 5xx), not blocking us. In both cases the score is null and no further pages
 are fetched (proposal assumption). The browser-UA probe result is kept as evidence.
 
 ## Calibrate before shipping

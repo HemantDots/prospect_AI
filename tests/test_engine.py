@@ -57,5 +57,6 @@ def test_unreachable_home_is_not_scan_blocked():
     ctx = site(GOOD_HOME)
     ctx.pages[0].f.error, ctx.pages[0].f.status = "ConnectError: boom", None
     ctx.probes["browser"] = fetched("https://example.com/", GOOD_HOME)
-    r = run_audit(ctx)
-    assert r["status"] == "unreachable"
+    assert run_audit(ctx)["status"] == "unreachable"
+    ctx.pages[0].f.error, ctx.pages[0].f.status = "", 500
+    assert run_audit(ctx)["status"] == "unreachable"

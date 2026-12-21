@@ -39,11 +39,23 @@ def run_one() -> bool:
         return True
 
 
-if __name__ == "__main__":
-    with SessionLocal() as db:  # shortcut: assumes one worker, so every "running" job is a leftover from a crash; add an age check when workers > 1
+def recover() -> None:
+    """shortcut: assumes one worker, so every "running" job is a leftover from a crash or a lost connection; add an age check when workers > 1"""
+    with SessionLocal() as db:
         db.execute(update(Job).where(Job.status == "running").values(status="queued"))
         db.commit()
+
+
+if __name__ == "__main__":
+    recover()
     log.info("worker started")
     while True:
-        if not run_one():
+        try:
+            busy = run_one()
+        except Exception:  # a dropped DB connection must not end the only worker
+            log.exception("worker loop")
+            time.sleep(5)
+            recover()
+            busy = False
+        if not busy:
             time.sleep(2)

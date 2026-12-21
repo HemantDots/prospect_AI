@@ -6,4 +6,5 @@ CATALOG: dict = yaml.safe_load((Path(__file__).parent / "catalog.yaml").read_tex
 CHECKS: dict[str, dict] = {c["id"]: c for c in CATALOG["checks"]}
 RETRIEVAL_BOTS: list[str] = CATALOG["retrieval_bots"]
 TRAINING_BOTS: list[str] = CATALOG["training_bots"]
-assert sum(c["weight"] for c in CATALOG["checks"]) == 100, "catalog weights must sum to 100"
+if sum(c["weight"] for c in CATALOG["checks"]) != 100:
+    raise RuntimeError("catalog weights must sum to 100")
