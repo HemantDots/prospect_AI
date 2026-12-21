@@ -38,7 +38,7 @@
           {% set ct = c.primary_contact %}{% set au = c.latest_audit %}
           <tr>
             <td><strong>{{ c.name or c.domain }}</strong><br><span class="muted">{{ c.domain }}</span><br><small>{{ c.services[:3]|join(', ') }}</small></td>
-            <td>{% if ct and ct.name %}{{ ct.name }}<br><span class="muted">{{ ct.role }}</span>{% else %}<span class="muted">{{ 'scan blocked' if c.status=='scan_blocked' else 'not found' }}</span>{% endif %}</td>
+            <td>{% if ct and ct.name %}{{ ct.name }}<br><span class="muted">{{ ct.role }}</span>{% else %}<span class="muted">{{ c.status.replace('_', ' ') if c.status in ('scan_blocked', 'unreachable', 'error') else 'not found' }}</span>{% endif %}</td>
             <td>{% if ct and ct.email %}{{ ct.email }}<br><span class="st st-{{ ct.email_status }}">{{ ct.email_status }}</span>{% endif %}{% if c.phone %}<br><small>{{ c.phone }}</small>{% endif %}</td>
             <td>{% if au and au.score is not none %}<a class="score s-{{ au.band|lower }}" href="/audits/{{ c.id }}">{{ au.score }}</a>{% elif c.status=='new' %}<span class="muted">…</span>{% else %}—{% endif %}</td>
           </tr>

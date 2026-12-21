@@ -29,7 +29,9 @@ browser ──HTTP──► FastAPI (app/main.py)
 2. `profile` job (per company): `collect_site()` fetches the homepage, up to 5 key pages found in the nav,
    `robots.txt`, `sitemap.xml`, `llms.txt`, then probes the homepage once as a browser and once per
    AI retrieval bot UA. Everything is stored as `PageSnapshot` rows. `run_audit()` scores from the stored
-   context. If the homepage refused our bot, the company is `scan_blocked` and nothing else is fetched.
+   context. If the homepage refused our bot, the company is `scan_blocked` (or `unreachable` when no
+   response came at all) and nothing else is fetched. A profile job that fails three times leaves the
+   company in status `error` with the message in `exclusion_reason`.
    Otherwise `build_profile()` and `build_contacts()` fill the company and its contacts, and an `Audit`
    row is written.
 3. `finish_run`: waits (by failing and re-queuing) until no profile jobs remain, then writes run stats.

@@ -62,7 +62,7 @@ class Company(Base):
     phone: Mapped[str] = mapped_column(String(50), default="")
     segment: Mapped[str] = mapped_column(String(100), default="")
     sources: Mapped[list] = mapped_column(JSON, default=list)  # [{source, url, fetched_at}]
-    status: Mapped[str] = mapped_column(String(30), default="new")  # new|profiled|excluded|scan_blocked
+    status: Mapped[str] = mapped_column(String(30), default="new")  # new|profiled|excluded|scan_blocked|unreachable|error
     exclusion_reason: Mapped[str] = mapped_column(String(200), default="")
     created_at: Mapped[datetime] = _now()
     run: Mapped[Run] = relationship(back_populates="companies")
@@ -123,7 +123,7 @@ class Audit(Base):
     primary_findings: Mapped[list] = mapped_column(JSON, default=list)  # top 3, with fix text
     opening_line: Mapped[str] = mapped_column(Text, default="")
     score_version: Mapped[str] = mapped_column(String(40), default="")
-    status: Mapped[str] = mapped_column(String(20), default="done")  # done|scan_blocked|error
+    status: Mapped[str] = mapped_column(String(20), default="done")  # done|scan_blocked|unreachable|error
     created_at: Mapped[datetime] = _now()
     company: Mapped[Company] = relationship(back_populates="audits")
 

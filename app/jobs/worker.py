@@ -3,11 +3,11 @@ import logging
 import time
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.db import SessionLocal
 from app.jobs.pipeline import HANDLERS
-from app.models import Job
+from app.models import Company, Job
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("worker")
@@ -32,12 +32,17 @@ def run_one() -> bool:
             log.warning("job %s %s attempt %s: %s", job.id, job.kind, job.attempts, job.error)
             if job.kind == "finish_run" and job.status == "failed":
                 job.status, job.attempts = "queued", 0  # finish_run only waits; never give up on it
+            if job.kind == "profile" and job.status == "failed":
+                db.execute(update(Company).where(Company.id == job.payload["company_id"]).values(status="error", exclusion_reason=job.error[:200]))
         job.finished_at = datetime.now(UTC)
         db.commit()
         return True
 
 
 if __name__ == "__main__":
+    with SessionLocal() as db:  # shortcut: assumes one worker, so every "running" job is a leftover from a crash; add an age check when workers > 1
+        db.execute(update(Job).where(Job.status == "running").values(status="queued"))
+        db.commit()
     log.info("worker started")
     while True:
         if not run_one():

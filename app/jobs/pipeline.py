@@ -53,9 +53,9 @@ def profile_company(db: Session, company_id: int) -> None:
                             status=f.status, headers=f.headers, raw_html=f.raw_html, rendered_html=f.rendered_html,
                             meta={"ttfb_ms": f.ttfb_ms, "redirects": f.redirects, "final_url": f.final_url, "error": f.error, "ua": f.ua}))
     result = run_audit(ctx, c.name)
-    if result["status"] == "scan_blocked":
-        c.status = "scan_blocked"
-        db.add(Audit(company_id=c.id, status="scan_blocked", score_version=result["score_version"], findings=[], opening_line=result.get("note", "")))
+    if result["status"] in ("scan_blocked", "unreachable"):
+        c.status = result["status"]
+        db.add(Audit(company_id=c.id, status=result["status"], score_version=result["score_version"], findings=[], opening_line=result.get("note", "")))
         db.commit()
         return
     prof = build_profile(ctx)
@@ -74,11 +74,14 @@ def profile_company(db: Session, company_id: int) -> None:
 
 def finish_run(db: Session, run_id: int) -> None:
     run = db.get(Run, run_id)
-    pending = db.query(Job).filter(Job.kind == "profile", Job.status.in_(("queued", "running"))).count()
+    ids = [c.id for c in run.companies]
+    pending = db.query(Job).filter(Job.kind == "profile", Job.status.in_(("queued", "running")),
+                                   Job.payload["company_id"].as_integer().in_(ids)).count()
     if pending:  # not everyone is done yet; the worker re-queues us
         raise RuntimeError("profiles still running")
     run.stats = {**run.stats, "traced": sum(1 for c in run.companies if c.status == "profiled"),
-                 "scan_blocked": sum(1 for c in run.companies if c.status == "scan_blocked")}
+                 "scan_blocked": sum(1 for c in run.companies if c.status == "scan_blocked"),
+                 "unreachable": sum(1 for c in run.companies if c.status == "unreachable")}
     run.status = "done"
     db.commit()
 

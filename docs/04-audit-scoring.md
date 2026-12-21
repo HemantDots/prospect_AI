@@ -35,7 +35,7 @@ same formula over the category's checks.
 ## Caps
 | Condition | Total capped at |
 |---|---|
-| ACC-01 fails (unreachable) | 10 (in practice the audit is `scan_blocked`) |
+| ACC-01 fails | 10 (in practice the audit is `scan_blocked` or `unreachable` and never scored) |
 | All retrieval bots blocked (robots.txt ∪ WAF) | 35 |
 | Homepage raw/rendered ratio < 0.2 | 50 |
 | Homepage noindex | 40 |
@@ -53,10 +53,11 @@ If N/A + error checks remove more than 30 of the 100 points, the audit is flagge
 to prove and explain to a non-technical reader). Top three become `primary_findings`, each with evidence
 and a one-line fix; the first two feed the opening line.
 
-## Scan blocked
-If the homepage returns 403/429/503, a bot-challenge page, or a connection error for our identified bot,
-the audit status is `scan_blocked`, the score is null, and no further pages are fetched (proposal
-assumption). The browser-UA probe result is kept as evidence.
+## Scan blocked / unreachable
+If the homepage returns 403/429/503 or a bot-challenge page for our identified bot, the audit status is
+`scan_blocked`. If no HTTP response arrives at all (DNS failure, connection refused, timeout) it is
+`unreachable`: the site is down, not blocking us. In both cases the score is null and no further pages
+are fetched (proposal assumption). The browser-UA probe result is kept as evidence.
 
 ## Calibrate before shipping
 Run ~100 real sites in the pilot niche, check the spread, hand-verify findings on ~30. Track the

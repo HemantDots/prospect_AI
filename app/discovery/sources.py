@@ -94,7 +94,7 @@ def from_openstreetmap(run: Run) -> list[dict]:
         word = re.sub(r"\s+", "[ _]", (niche or run.industry).strip().lower())
         if not word:
             continue
-        q = f'[out:json][timeout:60];nwr[~"{OSM_KEYS}"~"{word}",i]({s},{w},{n},{e});out tags;'
+        q = f'[out:json][timeout:60];nwr[~"{OSM_KEYS}"~"{word}",i]({s},{w},{n},{e});out tags 200;'
         for el in _overpass(q, ua):
             t = el.get("tags", {})
             site = t.get("website") or t.get("contact:website")

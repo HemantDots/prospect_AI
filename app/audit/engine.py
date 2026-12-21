@@ -78,7 +78,7 @@ def opening_line(company: str, score: int, leads: list[Finding]) -> str:
 def run_audit(ctx: SiteContext, company_name: str = "") -> dict:
     home = ctx.home.f
     if not home.ok or looks_like_challenge(home):
-        return {"status": "scan_blocked", "score": None, "raw_score": None, "band": "", "findings": [],
+        return {"status": "unreachable" if home.status is None else "scan_blocked", "score": None, "raw_score": None, "band": "", "findings": [],
                 "primary_findings": [], "category_scores": {}, "cap_reason": "", "confidence": "low",
                 "opening_line": "", "score_version": SCORE_VERSION,
                 "note": f"homepage returned {home.status or home.error}; site not accessed further"}

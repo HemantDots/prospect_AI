@@ -27,7 +27,7 @@ def test_openstreetmap_source_yields_only_named_sites_with_source_url():
     ]}))
     out = sources.from_openstreetmap(_run())
     q = unquote_plus(overpass.calls[0].request.content.decode())
-    assert 'amenity|healthcare' in q and '"dentist",i](-33.81,151.17,-33.78,151.20)' in q
+    assert 'amenity|healthcare' in q and '"dentist",i](-33.81,151.17,-33.78,151.20);out tags 200;' in q
     assert out == [{"name": "Rosebank Dental", "website": "https://rosebank.com.au", "phone": "+61 2 5550 1842",
                     "address": "Victoria Ave Chatswood", "source": "openstreetmap", "source_url": "https://www.openstreetmap.org/node/1"}]
 

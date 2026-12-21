@@ -59,7 +59,7 @@ async def create_run(
 @router.get("/runs/{run_id}/status")
 def run_status(request: Request, run_id: int, db: Session = Depends(get_db)):
     run = _run_with_companies(db, run_id)
-    done = sum(1 for c in run.companies if c.status in ("profiled", "scan_blocked", "excluded"))
+    done = sum(1 for c in run.companies if c.status != "new")
     return render(request, "partials/run_status.html", run=run, done=done, total=len(run.companies))
 
 

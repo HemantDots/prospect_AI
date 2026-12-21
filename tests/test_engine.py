@@ -53,9 +53,9 @@ def test_bands():
     assert [band(s) for s in (0, 39, 40, 59, 60, 79, 80, 100)] == ["Critical", "Critical", "Weak", "Weak", "Fair", "Fair", "Strong", "Strong"]
 
 
-def test_unreachable_home_caps_at_10():
+def test_unreachable_home_is_not_scan_blocked():
     ctx = site(GOOD_HOME)
     ctx.pages[0].f.error, ctx.pages[0].f.status = "ConnectError: boom", None
     ctx.probes["browser"] = fetched("https://example.com/", GOOD_HOME)
     r = run_audit(ctx)
-    assert r["status"] == "scan_blocked"
+    assert r["status"] == "unreachable"

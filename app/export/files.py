@@ -7,6 +7,12 @@ from app.models import Company
 
 COLUMNS = ["Business name", "Website", "Industry", "Services", "Address", "Phone", "Segment", "Contact name", "Contact role",
            "Contact email", "Email status", "AI score", "Band", "Lead finding", "Fix", "Opening line"]
+PHONE = COLUMNS.index("Phone")  # phonenumbers formats it as +61 …; a quote prefix would corrupt it
+
+
+def _cell(v):
+    """Text from other people's websites must not run as a formula when the client opens the file."""
+    return "'" + v if isinstance(v, str) and v.startswith(("=", "+", "-", "@")) else v
 
 
 def rows(companies: list[Company]) -> list[list]:
@@ -16,9 +22,9 @@ def rows(companies: list[Company]) -> list[list]:
             continue
         ct, au = c.primary_contact, c.latest_audit
         lead = (au.primary_findings[0] if au and au.primary_findings else {})
-        out.append([c.name, c.website, c.industry, "; ".join(c.services), c.address, c.phone, c.segment,
+        out.append([v if i == PHONE else _cell(v) for i, v in enumerate((c.name, c.website, c.industry, "; ".join(c.services), c.address, c.phone, c.segment,
                     ct.name if ct else "", ct.role if ct else "", ct.email if ct else "", ct.email_status if ct else "",
-                    au.score if au else "", au.band if au else "", lead.get("name", ""), lead.get("fix", ""), au.opening_line if au else ""])
+                    au.score if au else "", au.band if au else "", lead.get("name", ""), lead.get("fix", ""), au.opening_line if au else ""))])
     return out
 
 

@@ -21,7 +21,7 @@ Change the password in production and in `DATABASE_URL`.
 ```bash
 cp .env.example .env
 ```
-Minimum: `SECRET_KEY` (long random string), `DATABASE_URL`, `BOT_CONTACT_URL` (a page that explains the bot).
+Minimum: `SECRET_KEY` (long random string; the web app refuses to start with the example value), `DATABASE_URL`, `BOT_CONTACT_URL` (a page that explains the bot).
 Optional keys unlock more: `ANTHROPIC_API_KEY` (LLM extraction), `SERPER_API_KEY` or `GOOGLE_PLACES_API_KEY`
 (discovery by search), `ZEROBOUNCE_API_KEY` (email status `valid`), `SMTP_*` (reset emails).
 
