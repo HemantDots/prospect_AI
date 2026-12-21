@@ -1,0 +1,50 @@
+# AI technical-readiness check catalog. Weights sum to 100. See docs/04-audit-scoring.md.
+version: "2026.12-1"
+retrieval_bots: [OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Google-Extended-Search]
+training_bots: [GPTBot, ClaudeBot, Google-Extended, CCBot, anthropic-ai, Bytespider]
+bands: {Critical: 0, Weak: 40, Fair: 60, Strong: 80}
+caps:
+  - {when: ACC-01, total: 10, reason: "site unreachable"}
+  - {when: all_retrieval_bots_blocked, total: 35, reason: "AI retrieval bots are blocked"}
+  - {when: REN-01-lt-0.2, total: 50, reason: "almost no content without JavaScript"}
+  - {when: homepage-noindex, total: 40, reason: "homepage is noindex"}
+categories:
+  ACC: Crawl access
+  REN: Renderability
+  STR: Structure and semantics
+  SCH: Structured data and entity
+  TRU: Trust and freshness
+  AGT: Agent usability
+  MAC: Machine aids
+checks:
+  - {id: ACC-01, weight: 3, explain: 3, name: Homepage reachable, desc: "Homepage returns 200 within 2 redirects", fix: "Make the homepage return 200 directly, with at most one redirect."}
+  - {id: ACC-02, weight: 6, explain: 3, name: robots.txt allows AI retrieval bots, desc: "robots.txt allows retrieval/search bots", fix: "Allow OAI-SearchBot, ChatGPT-User, PerplexityBot and Claude-SearchBot in robots.txt."}
+  - {id: ACC-03, weight: 7, explain: 3, name: "Firewall serves AI bots", desc: "Live fetch with each bot UA is not blocked", fix: "Whitelist AI search user-agents in the CDN/WAF bot rules."}
+  - {id: ACC-04, weight: 4, explain: 2, name: No noindex on key pages, desc: "No noindex/nosnippet meta or X-Robots-Tag on key pages", fix: "Remove noindex/nosnippet from public pages."}
+  - {id: ACC-05, weight: 3, explain: 2, name: Valid sitemap, desc: "sitemap.xml exists and lists the key pages", fix: "Publish a sitemap.xml that lists every public page."}
+  - {id: ACC-06, weight: 2, explain: 1, name: HTTPS and fast first byte, desc: "Valid HTTPS and TTFB under 1.5s", fix: "Serve over HTTPS and bring time-to-first-byte under 1.5s."}
+  - {id: REN-01, weight: 10, explain: 3, name: Content present without JavaScript, desc: "Raw-to-rendered text ratio", fix: "Server-render the page so its text exists in the HTML before JavaScript runs."}
+  - {id: REN-02, weight: 4, explain: 2, name: No wall in front of content, desc: "Key content not behind login, cookie wall or interstitial", fix: "Show the content before any consent or login interstitial."}
+  - {id: REN-03, weight: 4, explain: 3, name: Services, address, phone in raw HTML, desc: "Services, address and phone appear in raw HTML", fix: "Put services, address and phone number in the server-rendered HTML."}
+  - {id: REN-04, weight: 2, explain: 2, name: Pages have real text, desc: "Key pages have at least 150 words", fix: "Add descriptive text to thin pages instead of images or embeds only."}
+  - {id: STR-01, weight: 4, explain: 3, name: One H1 per page, desc: "Exactly one H1", fix: "Give each page exactly one H1 that names the page topic."}
+  - {id: STR-02, weight: 2, explain: 1, name: Heading levels in order, desc: "Heading hierarchy has no skipped levels", fix: "Use H2 under H1 and H3 under H2 without skipping levels."}
+  - {id: STR-03, weight: 3, explain: 2, name: Unique title and description, desc: "Unique title and meta description per page", fix: "Write a unique title and meta description for each page."}
+  - {id: STR-04, weight: 4, explain: 3, name: One page per service, desc: "Each major service has its own URL", fix: "Create a dedicated page for each main service."}
+  - {id: STR-05, weight: 2, explain: 1, name: Image alt text, desc: "Images have alt text", fix: "Add alt text to content images."}
+  - {id: SCH-01, weight: 3, explain: 2, name: JSON-LD parses, desc: "JSON-LD parses cleanly", fix: "Fix the invalid JSON-LD block."}
+  - {id: SCH-02, weight: 4, explain: 3, name: Organization schema, desc: "Organization/LocalBusiness with name, url and logo", fix: "Add Organization or LocalBusiness JSON-LD with name, url and logo."}
+  - {id: SCH-03, weight: 4, explain: 2, name: Schema matches visible details, desc: "Name, address and phone in schema match the page", fix: "Make schema name, address and phone identical to the visible ones."}
+  - {id: SCH-04, weight: 5, explain: 3, name: Service pages carry schema, desc: "Service pages carry Service, FAQPage, Person or Product schema", fix: "Add Service (or FAQPage) JSON-LD to each service page."}
+  - {id: SCH-05, weight: 2, explain: 1, name: sameAs profiles, desc: "sameAs links to real profiles", fix: "Add sameAs links to your Google Business, LinkedIn and Facebook profiles."}
+  - {id: SCH-06, weight: 2, explain: 2, name: Schema in raw HTML, desc: "Schema exists in raw HTML, not only injected by JS", fix: "Output JSON-LD in the server HTML, not only via tag manager."}
+  - {id: TRU-01, weight: 3, explain: 2, name: About and Contact pages, desc: "About and Contact pages exist", fix: "Publish About and Contact pages linked from the main navigation."}
+  - {id: TRU-02, weight: 2, explain: 2, name: Named people, desc: "Named people with roles", fix: "Name the owner or key staff with their roles on the site."}
+  - {id: TRU-03, weight: 3, explain: 1, name: Freshness signals, desc: "Visible dates or dateModified within 24 months", fix: "Show a last-updated date or dateModified in schema."}
+  - {id: TRU-04, weight: 2, explain: 1, name: No mixed content, desc: "No mixed content or invalid certificate", fix: "Load every asset over HTTPS."}
+  - {id: AGT-01, weight: 2, explain: 1, name: Labelled form fields, desc: "Form fields have labels", fix: "Give every form field a visible label."}
+  - {id: AGT-02, weight: 2, explain: 1, name: Accessible names on controls, desc: "Buttons and links have accessible names", fix: "Give icon-only buttons and links text or aria-label."}
+  - {id: AGT-03, weight: 2, explain: 2, name: Contact path without CAPTCHA, desc: "Contact/booking path not blocked by CAPTCHA", fix: "Offer a contact route that does not require a CAPTCHA."}
+  - {id: AGT-04, weight: 1, explain: 2, name: "tel: and mailto: links", desc: "tel: and mailto: links present", fix: "Link the phone number with tel: and the email with mailto:."}
+  - {id: MAC-01, weight: 1, explain: 1, name: llms.txt, desc: "llms.txt present and parseable", fix: "Optionally publish /llms.txt describing the site."}
+  - {id: MAC-02, weight: 2, explain: 1, name: Sitemap lastmod, desc: "Sitemap lastmod present and plausible", fix: "Add plausible lastmod dates to the sitemap."}

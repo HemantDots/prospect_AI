@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block crumb %}Find &amp; Profile{% endblock %}
+{% block heading %}Target market and contact profiles{% endblock %}
+{% block content %}
+<div class="grid-find">
+  <form class="card" method="post" action="/runs" enctype="multipart/form-data">
+    <h2>Target market</h2>
+    <label>Run name<input name="name" required placeholder="NSW Dental Clinics · Dec 2026"></label>
+    <label>Industry<input name="industry" placeholder="Dental clinics"></label>
+    <label>Niche <small>(comma-separated)</small><input name="niches" placeholder="Cosmetic dentistry, General dentistry"></label>
+    <label>Geography<input name="region" placeholder="New South Wales, Australia"></label>
+    <label>Country code<input name="country" value="AU" maxlength="2"></label>
+    <label>Domain list <small>(optional · one per line)</small><textarea name="domains" rows="3" placeholder="kestrelpointdental.com.au"></textarea></label>
+    <label>…or upload a list <input type="file" name="domain_file" accept=".txt,.csv"></label>
+    <label>Business signal<input name="business_signal" placeholder="Licence type: Registered dental practice"></label>
+    <button class="primary">🔍 Find companies</button>
+    <p class="muted small">Search sources run only when their API keys are set in <code>.env</code>. A domain list needs no keys.</p>
+  </form>
+
+  <div>
+    {% if run %}
+    <div id="run-status" hx-get="/runs/{{ run.id }}/status" hx-trigger="{{ 'every 4s' if run.status in ('queued','running') else 'none' }}" hx-swap="outerHTML">
+      {% include "partials/run_status.html" %}
+    </div>
+    <div class="card">
+      <div class="row-between">
+        <h2>Contact profiles</h2>
+        <div>
+          <span class="muted">{{ companies|length }} records</span>
+          <a class="btn" href="/runs/{{ run.id }}/export.csv">⬇ CSV</a>
+          <a class="btn" href="/runs/{{ run.id }}/export.xlsx">⬇ Excel</a>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Company &amp; services</th><th>Contact</th><th>Email &amp; phone</th><th>AI score</th></tr></thead>
+        <tbody>
+        {% for c in companies %}
+          {% set ct = c.primary_contact %}{% set au = c.latest_audit %}
+          <tr>
+            <td><strong>{{ c.name or c.domain }}</strong><br><span class="muted">{{ c.domain }}</span><br><small>{{ c.services[:3]|join(', ') }}</small></td>
+            <td>{% if ct and ct.name %}{{ ct.name }}<br><span class="muted">{{ ct.role }}</span>{% else %}<span class="muted">{{ 'scan blocked' if c.status=='scan_blocked' else 'not found' }}</span>{% endif %}</td>
+            <td>{% if ct and ct.email %}{{ ct.email }}<br><span class="st st-{{ ct.email_status }}">{{ ct.email_status }}</span>{% endif %}{% if c.phone %}<br><small>{{ c.phone }}</small>{% endif %}</td>
+            <td>{% if au and au.score is not none %}<a class="score s-{{ au.band|lower }}" href="/audits/{{ c.id }}">{{ au.score }}</a>{% elif c.status=='new' %}<span class="muted">…</span>{% else %}—{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="muted">No companies yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card"><p class="muted">Create your first run on the left. Results appear here as each company is profiled and audited.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

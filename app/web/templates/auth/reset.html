@@ -1,0 +1,5 @@
+{% extends "auth/_shell.html" %}{% set title = "Choose a new password" %}
+{% block fields %}
+{% if valid %}<label>New password<input name="password" type="password" minlength="10" required autofocus></label><button class="primary">Save password</button>
+{% else %}<p>This link has expired or is invalid.</p><p class="small"><a href="/forgot-password">Request a new one</a></p>{% endif %}
+{% endblock %}

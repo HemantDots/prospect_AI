@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Prospect AI{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="https://unpkg.com/htmx.org@2.0.3" defer></script>
+</head>
+<body>
+<aside class="side">
+  <div class="brand">Prospect <span>AI</span></div>
+  <nav>
+    <a href="/" class="{{ 'on' if active=='find' }}">🔍 Find &amp; Profile</a>
+    <a href="/audits" class="{{ 'on' if active=='audits' }}">🛡 Audits</a>
+    <a class="locked" title="Standard package">✉ Outreach</a>
+    <a class="locked" title="Premium package">📞 Calls</a>
+    <a class="locked" title="Premium package">▦ Dashboard</a>
+    <a href="/activity" class="{{ 'on' if active=='activity' }}">☰ Activity log</a>
+  </nav>
+  <div class="side-foot">
+    <div class="muted">Current run</div>
+    <strong>{{ run.name if run else '—' }}</strong>
+  </div>
+</aside>
+<main>
+  <header class="top">
+    <div>
+      <div class="crumb">{% block crumb %}{% endblock %}</div>
+      <h1>{% block heading %}{% endblock %}</h1>
+    </div>
+    <div class="top-right">
+      {% if runs %}
+      <form method="get" action="{{ request.url.path if request.url.path.startswith('/audits') and '/audits/' not in request.url.path else ('/audits' if active=='audits' else '/') }}">
+        <select name="run_id" class="chip" onchange="this.form.submit()">
+          {% for r in runs %}<option value="{{ r.id }}" {{ 'selected' if run and r.id==run.id }}>● Run: {{ r.name }}</option>{% endfor %}
+        </select>
+      </form>
+      {% endif %}
+      <a class="avatar" href="/account" title="Account">⚙</a>
+      <form method="post" action="/logout"><button class="link">Sign out</button></form>
+    </div>
+  </header>
+  <section class="content">{% block content %}{% endblock %}</section>
+</main>
+</body>
+</html>

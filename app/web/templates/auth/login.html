@@ -1,0 +1,7 @@
+{% extends "auth/_shell.html" %}{% set title = "Sign in" %}
+{% block fields %}
+<label>Email<input name="email" type="email" required autofocus></label>
+<label>Password<input name="password" type="password" required></label>
+<button class="primary">Sign in</button>
+<p class="small"><a href="/forgot-password">Forgotten your password?</a></p>
+{% endblock %}

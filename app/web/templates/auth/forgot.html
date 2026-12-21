@@ -1,0 +1,5 @@
+{% extends "auth/_shell.html" %}{% set title = "Reset password" %}
+{% block fields %}
+{% if sent %}<p>If that address has an account, a reset link is on its way. It is valid for one hour.</p><p class="small"><a href="/login">Back to sign in</a></p>
+{% else %}<label>Email<input name="email" type="email" required autofocus></label><button class="primary">Send reset link</button><p class="small"><a href="/login">Back to sign in</a></p>{% endif %}
+{% endblock %}

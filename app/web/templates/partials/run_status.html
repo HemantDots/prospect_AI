@@ -1,0 +1,9 @@
+<div id="run-status" class="stats" {% if run.status in ('queued','running') %}hx-get="/runs/{{ run.id }}/status" hx-trigger="every 4s" hx-swap="outerHTML"{% endif %}>
+  <div class="card stat"><div class="muted">Companies matched</div><div class="big">{{ run.stats.get('matched', '…') }}</div></div>
+  <div class="card stat"><div class="muted">Traced to live website</div><div class="big">{{ run.stats.get('traced', '…') }}</div><small class="muted">{{ done }}/{{ total }} processed · {{ run.status }}</small></div>
+  <div class="card stat"><div class="muted">Data checks applied</div>
+    <span class="pill">{{ run.stats.get('duplicates_removed', 0) }} duplicates removed</span>
+    <span class="pill">{{ run.stats.get('incomplete_removed', 0) }} incomplete removed</span>
+    <span class="pill">{{ run.stats.get('scan_blocked', 0) }} scan blocked</span>
+  </div>
+</div>

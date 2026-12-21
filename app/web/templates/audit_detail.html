@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block crumb %}Audits{% endblock %}
+{% block heading %}{{ c.name or c.domain }} · AI-Visibility Audit{% endblock %}
+{% block content %}
+{% if not audit or audit.score is none %}
+<div class="card"><p>{{ 'Scan blocked: ' + audit.opening_line if audit else 'Not audited yet.' }}</p></div>
+{% else %}
+<div class="grid-audit">
+  <div>
+    <div class="card center">
+      <div class="muted">AI-VISIBILITY SCORE</div>
+      <div class="ring s-{{ audit.band|lower }}" style="--v:{{ audit.score }}"><div><b>{{ audit.score }}</b><small>out of 100</small></div></div>
+      <span class="pill p-{{ 'high' if audit.score < 40 else 'med' if audit.score < 60 else 'low' }}">{{ audit.band }}{% if audit.confidence=='low' %} · low confidence{% endif %}</span>
+      {% if audit.cap_reason %}<p class="small muted">Raw {{ audit.raw_score }}, capped to {{ audit.score }}: {{ audit.cap_reason }}.</p>{% endif %}
+    </div>
+    <div class="card">
+      <h2>Prospect</h2>
+      <dl>
+        <dt>Website</dt><dd><a href="{{ c.website }}" target="_blank" rel="noopener">{{ c.domain }}</a></dd>
+        <dt>Contact</dt><dd>{{ c.primary_contact.name if c.primary_contact else '—' }}</dd>
+        <dt>Industry</dt><dd>{{ c.industry or '—' }}</dd>
+        <dt>Services</dt><dd>{{ c.services|join(', ') or '—' }}</dd>
+        <dt>Score version</dt><dd><small>{{ audit.score_version }}</small></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Categories</h2>
+      {% for k, v in audit.category_scores.items() %}<div class="bar"><span>{{ k }}</span><i style="--v:{{ v or 0 }}"></i><b>{{ v if v is not none else 'n/a' }}</b></div>{% endfor %}
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="row-between"><h2>Top findings</h2><span class="muted">Scanned as an AI search engine sees the site</span></div>
+      {% for f in audit.primary_findings %}
+      <div class="finding fail"><div class="row-between"><strong>{{ f.name }}</strong><span class="pill p-high">−{{ f.impact }} pts</span></div>
+        <p>{{ f.evidence }}</p><p class="small"><b>Fix:</b> {{ f.fix }}</p></div>
+      {% endfor %}
+    </div>
+    <div class="card opening">
+      <h2>Outreach opening line</h2>
+      <p>“{{ audit.opening_line }}”</p>
+      <span class="pill">Lead with the gap</span> <span class="pill">Offer the fix</span> <span class="pill">Prioritised by gap size</span>
+    </div>
+    <details class="card"><summary><h2 style="display:inline">All {{ audit.findings|length }} checks</h2></summary>
+      <table><thead><tr><th>ID</th><th>Check</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
+      {% for f in audit.findings %}
+        <tr><td><small>{{ f.id }}</small></td><td>{{ f.name }}</td>
+          <td>{% if f.status!='scored' %}<span class="muted">{{ f.status }}</span>{% elif f.earned>=0.99 %}<span class="st st-valid">pass</span>{% elif f.earned<=0.01 %}<span class="st st-invalid">fail</span>{% else %}<span class="st st-risky">partial</span>{% endif %}</td>
+          <td class="small">{{ f.evidence }}</td></tr>
+      {% endfor %}</tbody></table>
+    </details>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

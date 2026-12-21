@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block crumb %}Audits{% endblock %}
+{% block heading %}AI-Visibility audits{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="row-between"><h2>Prospects by gap size</h2><span class="muted">Lowest score first = warmest lead</span></div>
+  <table>
+    <thead><tr><th>Company</th><th>Score</th><th>Band</th><th>Lead finding</th><th>Follow-up priority</th></tr></thead>
+    <tbody>
+    {% for c in companies %}{% set au = c.latest_audit %}
+      <tr>
+        <td><a href="/audits/{{ c.id }}"><strong>{{ c.name or c.domain }}</strong></a><br><span class="muted">{{ c.domain }}</span></td>
+        <td><span class="score s-{{ au.band|lower }}">{{ au.score }}</span></td>
+        <td>{{ au.band }}{% if au.cap_reason %} <small class="muted">(capped: {{ au.cap_reason }})</small>{% endif %}</td>
+        <td>{{ au.primary_findings[0].name if au.primary_findings else '—' }}</td>
+        <td><span class="pill p-{{ 'high' if au.score < 40 else 'med' if au.score < 60 else 'low' }}">{{ 'High · large gap' if au.score < 40 else 'Medium' if au.score < 60 else 'Low' }}</span></td>
+      </tr>
+    {% else %}<tr><td colspan="5" class="muted">No audits yet for this run.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

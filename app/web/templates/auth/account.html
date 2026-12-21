@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block crumb %}Account{% endblock %}
+{% block heading %}{{ user.email }}{% endblock %}
+{% block content %}
+<form class="card narrow" method="post" action="/account/password">
+  <h2>Change password</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}{% if ok %}<p class="ok">Password changed.</p>{% endif %}
+  <label>Current password<input name="current" type="password" required></label>
+  <label>New password<input name="new" type="password" minlength="10" required></label>
+  <button class="primary">Save</button>
+</form>
+{% endblock %}

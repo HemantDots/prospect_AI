@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ title }} · Prospect AI</title><link rel="stylesheet" href="/static/app.css"></head>
+<body class="auth"><form class="card auth-card" method="post">
+<div class="brand">Prospect <span>AI</span></div><h1>{{ title }}</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% block fields %}{% endblock %}
+</form></body></html>
